@@ -101,48 +101,99 @@
 
     <div class="card">
 
-        @if ($errors->any())
-            <div class="error">
-                @foreach ($errors->all() as $error)
-                    <div>{{ $error }}</div>
-                @endforeach
-            </div>
-        @endif
-
-        <form method="POST"
-              action="{{ route('services.store') }}"
-              enctype="multipart/form-data">
-
+        <form id="serviceForm" enctype="multipart/form-data">
             @csrf
 
             <label>Nama Layanan</label>
-            <input type="text" name="name" value="{{ old('name') }}" required>
+            <input type="text" name="name" id="name">
 
             <label>Harga</label>
-            <input type="number" name="price" value="{{ old('price') }}" required>
+            <input type="number" name="price" id="price">
 
             <label>Durasi / Menit</label>
-            <input type="number" name="duration" value="{{ old('duration') }}" required>
+            <input type="number" name="duration" id="duration">
 
             <label>Deskripsi</label>
-            <textarea name="description" rows="4">{{ old('description') }}</textarea>
+            <textarea name="description" id="description" rows="4"></textarea>
 
             <label>Foto Layanan</label>
-            <input type="file" name="image" accept="image/*">
+            <input type="file" name="image" id="image" accept="image/*">
 
             <button type="submit" class="btn btn-primary">
                 Simpan
             </button>
 
-            <a href="{{ route('services.index') }}" class="btn btn-secondary">
+            <a href="{{ route('admin.services.index') }}" class="btn btn-secondary">
                 Kembali
             </a>
-
         </form>
 
     </div>
 
 </div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+        },
+        xhrFields: {
+            withCredentials: true
+        }
+    });
+
+    $(document).ready(function() {
+        $('#serviceForm').on('submit', function(e) {
+            e.preventDefault();
+
+            let formData = new FormData(this);
+
+            Swal.fire({
+                title: 'Sedang menyimpan...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            $.ajax({
+                url: '{{ route('services.store') }}',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Berhasil!',
+                            text: response.message,
+                            icon: 'success'
+                        }).then(() => {
+                            window.location.href = "{{ route('admin.services.index') }}";
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    const errors = xhr.responseJSON.errors;
+                    let errorMessage = xhr.responseJSON.message || 'Terjadi kesalahan.';
+
+                    if (errors) {
+                        errorMessage = Object.values(errors).join('<br>');
+                    }
+
+                    Swal.fire({
+                        title: 'Gagal!',
+                        html: errorMessage,
+                        icon: 'error'
+                    });
+                }
+            });
+        });
+    });
+</script>
 
 </body>
 </html>

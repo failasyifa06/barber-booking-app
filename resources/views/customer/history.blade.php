@@ -107,6 +107,12 @@
         <p>Lihat status booking layanan barbershop kamu.</p>
     </div>
 
+    @if (session('success'))
+        <div style="background: #22c55e; color: white; padding: 12px; border-radius: 12px; margin-bottom: 20px; font-weight: bold;">
+            {{ session('success') }}
+        </div>
+    @endif
+
     @forelse ($bookings as $booking)
 
         <div class="card">

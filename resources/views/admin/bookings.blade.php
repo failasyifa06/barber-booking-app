@@ -126,6 +126,12 @@
         <p>Konfirmasi atau tolak booking customer.</p>
     </div>
 
+    @if (session('success'))
+        <div style="background: #22c55e; color: white; padding: 12px; border-radius: 12px; margin-bottom: 20px; font-weight: bold;">
+            {{ session('success') }}
+        </div>
+    @endif
+
     @forelse ($bookings as $booking)
 
         <div class="card">
@@ -150,25 +156,13 @@
 
             @if ($booking->status == 'pending')
 
-                <form method="POST"
-                      action="{{ route('admin.bookings.confirm', $booking) }}"
-                      style="display:inline;">
-                    @csrf
+                <button type="button" class="btn btn-confirm" data-id="{{ $booking->id }}">
+                    Confirm
+                </button>
 
-                    <button type="submit" class="btn btn-confirm">
-                        Confirm
-                    </button>
-                </form>
-
-                <form method="POST"
-                      action="{{ route('admin.bookings.reject', $booking) }}"
-                      style="display:inline;">
-                    @csrf
-
-                    <button type="submit" class="btn btn-reject">
-                        Reject
-                    </button>
-                </form>
+                <button type="button" class="btn btn-reject" data-id="{{ $booking->id }}">
+                    Reject
+                </button>
 
             @endif
         </div>
@@ -191,19 +185,93 @@
         Dashboard
     </a>
 
-    <a href="{{ route('admin.bookings') }}" class="nav-active">
+    <a href="{{ route('admin.bookings.index') }}" class="nav-active">
         📋
         <br>
         Booking
     </a>
 
-    <a href="{{ route('services.index') }}">
+    <a href="{{ route('admin.services.index') }}">
         ✂️
         <br>
         Services
     </a>
 
 </div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+        },
+        xhrFields: {
+            withCredentials: true
+        }
+    });
+
+    $(document).ready(function() {
+        $('.btn-confirm').on('click', function() {
+            const id = $(this).data('id');
+
+            Swal.fire({
+                title: 'Konfirmasi Booking?',
+                text: "Pelanggan akan menerima konfirmasi ini.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#22c55e',
+                cancelButtonColor: '#334155',
+                confirmButtonText: 'Ya, Konfirmasi!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/api/bookings/${id}/confirm`,
+                        type: 'POST',
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire('Berhasil!', response.message, 'success').then(() => {
+                                    location.reload();
+                                });
+                            }
+                        }
+                    });
+                }
+            });
+        });
+
+        $('.btn-reject').on('click', function() {
+            const id = $(this).data('id');
+
+            Swal.fire({
+                title: 'Tolak Booking?',
+                text: "Tindakan ini tidak dapat dibatalkan.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#334155',
+                confirmButtonText: 'Ya, Tolak!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/api/bookings/${id}/reject`,
+                        type: 'POST',
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire('Ditolak!', response.message, 'info').then(() => {
+                                    location.reload();
+                                });
+                            }
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>
 
 </body>
 </html>

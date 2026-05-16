@@ -19,26 +19,27 @@ class ApiServiceController extends Controller
 
     public function store(Request $request)
     {
-        if ($request->user()->role !== 'admin') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Akses ditolak',
-                'data' => null,
-            ], 403);
-        }
 
         $request->validate([
-            'name' => 'required|string|max:100',
-            'price' => 'required|numeric',
-            'duration' => 'required|numeric',
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'duration' => 'required|numeric|min:1',
             'description' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
+
+        $imageName = null;
+        if ($request->hasFile('image')) {
+            $imageName = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('uploads/services'), $imageName);
+        }
 
         $service = Service::create([
             'name' => $request->name,
             'price' => $request->price,
             'duration' => $request->duration,
             'description' => $request->description,
+            'image' => $imageName,
         ]);
 
         return response()->json([
@@ -59,27 +60,31 @@ class ApiServiceController extends Controller
 
     public function update(Request $request, Service $service)
     {
-        if ($request->user()->role !== 'admin') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Akses ditolak',
-                'data' => null,
-            ], 403);
-        }
 
         $request->validate([
-            'name' => 'sometimes|required|string|max:100',
-            'price' => 'sometimes|required|numeric',
-            'duration' => 'sometimes|required|numeric',
+            'name' => 'sometimes|required|string|max:255',
+            'price' => 'sometimes|required|numeric|min:0',
+            'duration' => 'sometimes|required|numeric|min:1',
             'description' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
 
-        $service->update($request->only([
-            'name',
-            'price',
-            'duration',
-            'description',
-        ]));
+        $imageName = $service->image;
+        if ($request->hasFile('image')) {
+            if ($service->image && file_exists(public_path('uploads/services/' . $service->image))) {
+                unlink(public_path('uploads/services/' . $service->image));
+            }
+            $imageName = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('uploads/services'), $imageName);
+        }
+
+        $service->update([
+            'name' => $request->name ?? $service->name,
+            'price' => $request->price ?? $service->price,
+            'duration' => $request->duration ?? $service->duration,
+            'description' => $request->description ?? $service->description,
+            'image' => $imageName,
+        ]);
 
         return response()->json([
             'success' => true,
@@ -90,12 +95,9 @@ class ApiServiceController extends Controller
 
     public function destroy(Request $request, Service $service)
     {
-        if ($request->user()->role !== 'admin') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Akses ditolak',
-                'data' => null,
-            ], 403);
+
+        if ($service->image && file_exists(public_path('uploads/services/' . $service->image))) {
+            unlink(public_path('uploads/services/' . $service->image));
         }
 
         $service->delete();

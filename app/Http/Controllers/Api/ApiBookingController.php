@@ -11,13 +11,15 @@ class ApiBookingController extends Controller
 {
     public function index(Request $request)
     {
-        if ($request->user()->role === 'admin') {
+        $user = $request->user();
+
+        if ($user->role === 'admin') {
             $bookings = Booking::with(['customer', 'service'])
                 ->latest()
                 ->get();
         } else {
             $bookings = Booking::with('service')
-                ->where('customer_id', $request->user()->id)
+                ->where('customer_id', $user->id)
                 ->latest()
                 ->get();
         }
@@ -31,13 +33,6 @@ class ApiBookingController extends Controller
 
     public function store(Request $request)
     {
-        if ($request->user()->role !== 'customer') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Hanya customer yang dapat membuat booking',
-                'data' => null,
-            ], 403);
-        }
 
         $request->validate([
             'service_id' => 'required|exists:services,id',
@@ -78,13 +73,6 @@ class ApiBookingController extends Controller
 
     public function confirm(Request $request, Booking $booking)
     {
-        if ($request->user()->role !== 'admin') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Akses ditolak',
-                'data' => null,
-            ], 403);
-        }
 
         $booking->update([
             'status' => 'confirmed',
@@ -99,13 +87,6 @@ class ApiBookingController extends Controller
 
     public function reject(Request $request, Booking $booking)
     {
-        if ($request->user()->role !== 'admin') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Akses ditolak',
-                'data' => null,
-            ], 403);
-        }
 
         $booking->update([
             'status' => 'rejected',

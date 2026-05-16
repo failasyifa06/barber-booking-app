@@ -145,8 +145,14 @@
     </div>
 
     @if (session('error'))
-        <div class="alert">
+        <div class="alert" style="background: #ef4444; padding: 12px; border-radius: 12px; margin-bottom: 15px;">
             {{ session('error') }}
+        </div>
+    @endif
+
+    @if (session('success'))
+        <div class="alert" style="background: #22c55e; padding: 12px; border-radius: 12px; margin-bottom: 15px;">
+            {{ session('success') }}
         </div>
     @endif
 
@@ -155,10 +161,10 @@
         <div class="service-card">
 
            @if ($service->image && file_exists(public_path('uploads/services/'.$service->image)))
-    <img src="{{ asset('uploads/services/'.$service->image) }}">
-@else
-    <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=1200">
-@endif
+                <img src="{{ asset('uploads/services/'.$service->image) }}">
+            @else
+                <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=1200">
+            @endif
 
             <div class="service-content">
 
@@ -180,44 +186,29 @@
 
     <div class="form-card">
 
-        <form method="POST" action="{{ route('booking.store') }}">
+        <form id="bookingForm">
             @csrf
 
             <label>Pilih Layanan</label>
 
             <select name="service_id" required>
-
                 <option value="">-- Pilih Layanan --</option>
-
                 @foreach ($services as $service)
-
                     <option value="{{ $service->id }}">
                         {{ $service->name }}
                     </option>
-
                 @endforeach
-
             </select>
 
             <label>Tanggal Booking</label>
-
-            <input type="date"
-                   name="booking_date"
-                   required>
+            <input type="date" name="booking_date" required>
 
             <label>Jam Booking</label>
+            <input type="time" name="booking_time" required>
 
-            <input type="time"
-                   name="booking_time"
-                   required>
-
-            <button type="submit"
-                    class="btn">
-
+            <button type="submit" class="btn">
                 Confirm Booking
-
             </button>
-
         </form>
 
     </div>
@@ -225,33 +216,82 @@
 </div>
 
 <div class="bottom-nav">
-
     <a href="{{ route('customer.dashboard') }}">
-
-        🏠
-        <br>
-        Home
-
+        🏠 <br> Home
     </a>
-
-    <a href="{{ route('booking.create') }}"
-       class="nav-active">
-
-        ✂️
-        <br>
-        Booking
-
+    <a href="{{ route('booking.create') }}" class="nav-active">
+        ✂️ <br> Booking
     </a>
-
     <a href="{{ route('booking.history') }}">
-
-        📋
-        <br>
-        History
-
+        📋 <br> History
     </a>
-
 </div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+        },
+        xhrFields: {
+            withCredentials: true
+        }
+    });
+
+    $(document).ready(function() {
+        $('#bookingForm').on('submit', function(e) {
+            e.preventDefault();
+
+            const formData = $(this).serialize();
+
+            Swal.fire({
+                title: 'Konfirmasi Booking',
+                text: "Apakah data booking sudah benar?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#06b6d4',
+                cancelButtonColor: '#334155',
+                confirmButtonText: 'Ya, Booking Sekarang!',
+                cancelButtonText: 'Cek Kembali'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '{{ route('booking.store') }}',
+                        type: 'POST',
+                        data: formData,
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Berhasil!',
+                                    text: response.message,
+                                    icon: 'success'
+                                }).then(() => {
+                                    window.location.href = "{{ route('booking.history') }}";
+                                });
+                            }
+                        },
+                        error: function(xhr) {
+                            const errors = xhr.responseJSON.errors;
+                            let errorMessage = xhr.responseJSON.message || 'Terjadi kesalahan.';
+
+                            if (errors) {
+                                errorMessage = Object.values(errors).join('<br>');
+                            }
+
+                            Swal.fire({
+                                title: 'Gagal!',
+                                html: errorMessage,
+                                icon: 'error'
+                            });
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>
 
 </body>
 </html>

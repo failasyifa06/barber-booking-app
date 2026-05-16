@@ -19,8 +19,15 @@ class BookingController extends Controller
     {
         $request->validate([
             'service_id' => 'required|exists:services,id',
-            'booking_date' => 'required|date',
+            'booking_date' => 'required|date|after_or_equal:today',
             'booking_time' => 'required',
+        ], [
+            'service_id.required' => 'Silakan pilih layanan.',
+            'service_id.exists' => 'Layanan tidak valid.',
+            'booking_date.required' => 'Tanggal booking wajib diisi.',
+            'booking_date.date' => 'Format tanggal tidak valid.',
+            'booking_date.after_or_equal' => 'Tanggal booking tidak boleh di masa lalu.',
+            'booking_time.required' => 'Jam booking wajib diisi.',
         ]);
 
         $exists = Booking::where('booking_date', $request->booking_date)
@@ -29,7 +36,7 @@ class BookingController extends Controller
             ->exists();
 
         if ($exists) {
-            return back()->with('error', 'Jam booking sudah dipilih customer lain.');
+            return back()->withInput()->with('error', 'Maaf, jam booking tersebut sudah terisi. Silakan pilih waktu lain.');
         }
 
         $service = Service::findOrFail($request->service_id);
@@ -43,7 +50,7 @@ class BookingController extends Controller
             'total_price' => $service->price,
         ]);
 
-        return redirect()->route('booking.history');
+        return redirect()->route('booking.history')->with('success', 'Booking berhasil dibuat! Menunggu konfirmasi admin.');
     }
 
     public function history()
@@ -71,7 +78,7 @@ class BookingController extends Controller
             'status' => 'confirmed',
         ]);
 
-        return back();
+        return back()->with('success', 'Booking berhasil dikonfirmasi.');
     }
 
     public function reject(Booking $booking)
@@ -80,6 +87,6 @@ class BookingController extends Controller
             'status' => 'rejected',
         ]);
 
-        return back();
+        return back()->with('success', 'Booking telah ditolak.');
     }
 }

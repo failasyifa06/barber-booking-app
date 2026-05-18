@@ -76,6 +76,7 @@ class ApiBookingController extends Controller
 
         $booking->update([
             'status' => 'confirmed',
+            'payment_status' => 'paid',
         ]);
 
         return response()->json([
@@ -90,6 +91,7 @@ class ApiBookingController extends Controller
 
         $booking->update([
             'status' => 'rejected',
+            'payment_status' => 'rejected',
         ]);
 
         return response()->json([

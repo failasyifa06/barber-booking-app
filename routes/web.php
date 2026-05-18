@@ -25,8 +25,8 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/booking', [BookingController::class, 'create'])
         ->name('booking.create');
 
-    // Route::post('/booking', [BookingController::class, 'store'])
-    //     ->name('booking.store');
+    Route::post('/booking', [BookingController::class, 'store'])
+        ->name('booking.store');
 
     Route::get('/booking/history', [BookingController::class, 'history'])
         ->name('booking.history');

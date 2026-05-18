@@ -154,6 +154,31 @@
                 @endif
             </p>
 
+            <p>
+                <strong>Status Bayar:</strong>
+                @if ($booking->payment_status == 'unpaid')
+                    <span class="badge rejected" style="background: #ef4444;">Belum Bayar</span>
+                @elseif ($booking->payment_status == 'pending')
+                    <span class="badge pending" style="background: #f59e0b; color: black;">Menunggu Verifikasi</span>
+                @elseif ($booking->payment_status == 'paid')
+                    <span class="badge confirmed" style="background: #22c55e;">Lunas</span>
+                @else
+                    <span class="badge rejected" style="background: #ef4444;">Ditolak</span>
+                @endif
+            </p>
+
+            @if ($booking->payment_receipt)
+                <div style="margin: 12px 0;">
+                    <button type="button" class="btn btn-view-receipt" data-url="{{ asset('uploads/receipts/' . $booking->payment_receipt) }}" style="background: #0284c7; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: bold; width: 100%; box-sizing: border-box;">
+                        🔎 Lihat Bukti Transfer Customer
+                    </button>
+                </div>
+            @else
+                <div style="margin: 12px 0; font-size: 12px; color: #94a3b8; font-style: italic;">
+                    Belum mengunggah bukti transfer
+                </div>
+            @endif
+
             @if ($booking->status == 'pending')
 
                 <button type="button" class="btn btn-confirm" data-id="{{ $booking->id }}">
@@ -268,6 +293,17 @@
                         }
                     });
                 }
+            });
+        });
+
+        $('.btn-view-receipt').on('click', function() {
+            const imageUrl = $(this).data('url');
+            Swal.fire({
+                title: 'Bukti Transfer Customer',
+                imageUrl: imageUrl,
+                imageAlt: 'Bukti Transfer',
+                confirmButtonColor: '#06b6d4',
+                confirmButtonText: 'Tutup'
             });
         });
     });

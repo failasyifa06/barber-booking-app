@@ -22,11 +22,18 @@ class ServiceController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
-            'price' => 'required|numeric',
-            'duration' => 'required|numeric',
-            'description' => 'nullable',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'duration' => 'required|numeric|min:1',
+            'description' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ], [
+            'name.required' => 'Nama layanan wajib diisi.',
+            'price.required' => 'Harga wajib diisi.',
+            'price.numeric' => 'Harga harus berupa angka.',
+            'duration.required' => 'Durasi wajib diisi.',
+            'image.image' => 'File harus berupa gambar.',
+            'image.max' => 'Ukuran gambar maksimal 4MB.',
         ]);
 
         $imageName = null;
@@ -44,7 +51,7 @@ class ServiceController extends Controller
             'image' => $imageName,
         ]);
 
-        return redirect()->route('services.index');
+        return redirect()->route('services.index')->with('success', 'Layanan berhasil ditambahkan.');
     }
 
     public function edit(Service $service)
@@ -55,16 +62,25 @@ class ServiceController extends Controller
     public function update(Request $request, Service $service)
     {
         $request->validate([
-            'name' => 'required',
-            'price' => 'required|numeric',
-            'duration' => 'required|numeric',
-            'description' => 'nullable',
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'duration' => 'required|numeric|min:1',
+            'description' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ], [
+            'name.required' => 'Nama layanan wajib diisi.',
+            'price.required' => 'Harga wajib diisi.',
+            'duration.required' => 'Durasi wajib diisi.',
         ]);
 
         $imageName = $service->image;
 
         if ($request->hasFile('image')) {
+            // Delete old image if exists
+            if ($service->image && file_exists(public_path('uploads/services/' . $service->image))) {
+                unlink(public_path('uploads/services/' . $service->image));
+            }
+
             $imageName = time() . '.' . $request->image->extension();
             $request->image->move(public_path('uploads/services'), $imageName);
         }
@@ -77,13 +93,17 @@ class ServiceController extends Controller
             'image' => $imageName,
         ]);
 
-        return redirect()->route('services.index');
+        return redirect()->route('services.index')->with('success', 'Layanan berhasil diperbarui.');
     }
 
     public function destroy(Service $service)
     {
+        if ($service->image && file_exists(public_path('uploads/services/' . $service->image))) {
+            unlink(public_path('uploads/services/' . $service->image));
+        }
+
         $service->delete();
 
-        return redirect()->route('services.index');
+        return redirect()->route('services.index')->with('success', 'Layanan berhasil dihapus.');
     }
 }

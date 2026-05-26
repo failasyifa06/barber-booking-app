@@ -36,16 +36,32 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
 
-    Route::resource('/admin/services', ServiceController::class);
+    Route::get('/admin/services', [ServiceController::class, 'index'])
+        ->name('admin.services.index');
+
+    Route::get('/admin/services/create', [ServiceController::class, 'create'])
+        ->name('admin.services.create');
+
+    // Route::post('/admin/services/store', [ServiceController::class, 'store'])
+    //     ->name('admin.services.store');
+
+    Route::get('/admin/services/edit/{service}', [ServiceController::class, 'edit'])
+        ->name('admin.services.edit');
+
+    // Route::post('/admin/services/update/{service}', [ServiceController::class, 'update'])
+    //     ->name('admin.services.update');
+
+    // Route::post('/admin/services/destroy/{service}', [ServiceController::class, 'destroy'])
+    //     ->name('admin.services.destroy');
 
     Route::get('/admin/bookings', [BookingController::class, 'adminIndex'])
-        ->name('admin.bookings');
+->name('admin.bookings.index');
 
-    Route::post('/admin/bookings/{booking}/confirm', [BookingController::class, 'confirm'])
-        ->name('admin.bookings.confirm');
+    // Route::post('/admin/bookings/{booking}/confirm', [BookingController::class, 'confirm'])
+    //     ->name('admin.bookings.confirm');
 
-    Route::post('/admin/bookings/{booking}/reject', [BookingController::class, 'reject'])
-        ->name('admin.bookings.reject');
+    // Route::post('/admin/bookings/{booking}/reject', [BookingController::class, 'reject'])
+    //     ->name('admin.bookings.reject');
 });
 
 require __DIR__.'/auth.php';

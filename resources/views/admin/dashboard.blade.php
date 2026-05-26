@@ -179,14 +179,14 @@
 
         <h2>Quick Menu</h2>
 
-        <a href="{{ route('admin.bookings') }}"
+        <a href="{{ route('admin.bookings.index') }}"
            class="btn btn-primary">
 
             Kelola Booking
 
         </a>
 
-        <a href="/admin/services"
+        <a href="{{ route('admin.services.index') }}"
    class="btn btn-secondary">
 
     Kelola Layanan
@@ -228,7 +228,7 @@
 
     </a>
 
-    <a href="{{ route('admin.bookings') }}">
+    <a href="{{ route('admin.bookings.index') }}">
 
         📋
         <br>
@@ -236,7 +236,7 @@
 
     </a>
 
-    <a href="/admin/services">
+    <a href="{{ route('admin.services.index') }}">
 
     ✂️
     <br>

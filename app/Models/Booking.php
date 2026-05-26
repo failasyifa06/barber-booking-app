@@ -13,6 +13,8 @@ class Booking extends Model
         'booking_time',
         'status',
         'total_price',
+        'payment_status',
+        'payment_receipt',
     ];
 
     public function customer()

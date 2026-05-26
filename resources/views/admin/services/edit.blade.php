@@ -117,81 +117,37 @@
 
     <div class="card">
 
-        @if ($errors->any())
-
-            <div class="error">
-
-                @foreach ($errors->all() as $error)
-
-                    <div>{{ $error }}</div>
-
-                @endforeach
-
-            </div>
-
+        @if ($service->image && file_exists(public_path('uploads/services/'.$service->image)))
+            <img src="{{ asset('uploads/services/'.$service->image) }}" class="service-img">
+        @else
+            <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=1200" class="service-img">
         @endif
 
-       @if ($service->image)
-
-    <img src="{{ asset('uploads/services/'.$service->image) }}">
-
-@else
-
-    <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=1200">
-
-@endif
-
-        <form method="POST"
-              action="{{ route('services.update', $service) }}"
-              enctype="multipart/form-data">
-
+        <form id="editServiceForm" enctype="multipart/form-data">
             @csrf
-            @method('PUT')
+            <input type="hidden" name="_method" value="PUT">
 
             <label>Nama Layanan</label>
-
-            <input type="text"
-                   name="name"
-                   value="{{ old('name', $service->name) }}"
-                   required>
+            <input type="text" name="name" value="{{ $service->name }}">
 
             <label>Harga</label>
-
-            <input type="number"
-                   name="price"
-                   value="{{ old('price', $service->price) }}"
-                   required>
+            <input type="number" name="price" value="{{ $service->price }}">
 
             <label>Durasi / Menit</label>
-
-            <input type="number"
-                   name="duration"
-                   value="{{ old('duration', $service->duration) }}"
-                   required>
+            <input type="number" name="duration" value="{{ $service->duration }}">
 
             <label>Deskripsi</label>
-
-            <textarea name="description"
-                      rows="4">{{ old('description', $service->description) }}</textarea>
+            <textarea name="description" rows="4">{{ $service->description }}</textarea>
 
             <label>Ganti Foto Layanan</label>
+            <input type="file" name="image" accept="image/*">
 
-            <input type="file"
-                   name="image"
-                   accept="image/*">
-
-            <button type="submit"
-                    class="btn btn-warning">
-
+            <button type="submit" class="btn btn-warning">
                 Update Layanan
-
             </button>
 
-            <a href="{{ route('services.index') }}"
-               class="btn btn-secondary">
-
+            <a href="{{ route('admin.services.index') }}" class="btn btn-secondary">
                 Kembali
-
             </a>
 
         </form>
@@ -199,6 +155,69 @@
     </div>
 
 </div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+        },
+        xhrFields: {
+            withCredentials: true
+        }
+    });
+
+    $(document).ready(function() {
+        $('#editServiceForm').on('submit', function(e) {
+            e.preventDefault();
+
+            let formData = new FormData(this);
+
+            Swal.fire({
+                title: 'Sedang memperbarui...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            $.ajax({
+                url: '{{ route('services.update', $service->id) }}',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Berhasil!',
+                            text: response.message,
+                            icon: 'success'
+                        }).then(() => {
+                            window.location.href = "{{ route('admin.services.index') }}";
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    const errors = xhr.responseJSON.errors;
+                    let errorMessage = xhr.responseJSON.message || 'Terjadi kesalahan.';
+
+                    if (errors) {
+                        errorMessage = Object.values(errors).join('<br>');
+                    }
+
+                    Swal.fire({
+                        title: 'Gagal!',
+                        html: errorMessage,
+                        icon: 'error'
+                    });
+                }
+            });
+        });
+    });
+</script>
 
 </body>
 </html>
